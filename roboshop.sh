@@ -8,7 +8,7 @@ AMI_ID="ami-0055977a6e828a4f4"
 
 for instance in $@
 do
-    instance_id = $( aws ec2 run-instances \
+    INSTANCE_ID=$( aws ec2 run-instances \
     --image-id $AMI_ID \
     --instance-type "t3.micro" \
     --security-group-ids $SG_ID \
@@ -19,18 +19,19 @@ do
     if [ $instance = "frontend" ]; then
         IP=$(
             aws ec2 describe-instances \
-                        --instance-ids $instance_id \
+                        --instance-ids $INSTANCE_ID \
                         --query 'Reservations[].Instances[].PublicIpAddress' \
                         --output text
         )
     else
         IP=$(
             aws ec2 describe-instances \
-                        --instance-ids $instance_id \
+                        --instance-ids $INSTANCE_ID \
                         --query 'Reservations[].Instances[].PrivateIpAddress' \
                         --output text
         )
     fi    
+    echo "IP ADRESS: $IP"
 done
 
     
