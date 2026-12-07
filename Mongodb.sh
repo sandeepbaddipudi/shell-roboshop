@@ -36,3 +36,9 @@ systemctl start mongod
 VALIDATE $? "start mongod"
 
 # Sed editor  -> steamline editor
+
+sed -i 's/127.0.0.1/0.0.0.0' /etc/mongod.conf
+VALIDATE $? "Allowing remote connections"
+
+systemctl restart mongod
+VALIDATE $? "Restarting mongoDB"
