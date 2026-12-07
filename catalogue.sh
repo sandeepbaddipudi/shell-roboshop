@@ -35,7 +35,7 @@ VALIDATE $? "Install Nodejs"
 
 id roboshop &>>$LOGS_FILE
 if [ $? -ne 0 ]; then
-    useradd --system --home /app --shell /sbin/nologin --comment "roboshop system user" roboshop
+    useradd --system --home /app --shell /sbin/nologin --comment "roboshop system user" roboshop  &>>$LOGS_FILE
     VALIDATE $? "Creating System User"
 else
     echo -e "Roboshop user already exist .. $Y SKIPPING $N"
@@ -44,5 +44,24 @@ fi
 mkdir -p /app 
 VALIDATE $? "Creating Directory"
 
-curl -o /tmp/catalogue.zip https://roboshop-artifacts.s3.amazonaws.com/catalogue-v3.zip 
+curl -o /tmp/catalogue.zip https://roboshop-artifacts.s3.amazonaws.com/catalogue-v3.zip  &>>$LOGS_FILE
 VALIDATE $? "Downloading catelogue code"
+
+cd /app
+VALIDATE &? "Moving to app directory"
+
+unzip /tmp/catalogue.zip
+VALIDATE &? "Unzip Catalogue code"
+
+npm install
+VALIDATE "installing npm dependencies"
+
+cp catalogue.service /etc/systemd/catalogue.service
+VALIDATE &? " Created systemctl service"
+
+systemctl daemon-reload
+systemctl enable catalogue 
+systemctl start catalogue
+
+VALIDATE $? "Starting and enabling catalogue"
+
