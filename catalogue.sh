@@ -44,24 +44,24 @@ fi
 mkdir -p /app 
 VALIDATE $? "Creating Directory"
 
-curl -o /tmp/catalogue.zip https://roboshop-artifacts.s3.amazonaws.com/catalogue-v3.zip  &>>$LOGS_FILE
+curl -o /tmp/catalogue.zip https://roboshop-artifacts.s3.amazonaws.com/catalogue-v3.zip 
 VALIDATE $? "Downloading catelogue code"
 
 cd /app
-VALIDATE &? "Moving to app directory" &>>$LOGS_FILE
+VALIDATE $? "Moving to app directory" 
 
 unzip /tmp/catalogue.zip
-VALIDATE &? "Unzip Catalogue code" &>>$LOGS_FILE
+VALIDATE $? "Unzip Catalogue code" 
 
 npm install
-VALIDATE "installing npm dependencies" &>>$LOGS_FILE
+VALIDATE "installing npm dependencies" 
 
-cp catalogue.service /etc/systemd/catalogue.service &>>$LOGS_FILE
-VALIDATE &? " Created systemctl service" &>>$LOGS_FILE
+cp catalogue.service /etc/systemd/catalogue.service
+VALIDATE $? " Created systemctl service" 
 
-systemctl daemon-reload &>>$LOGS_FILE
-systemctl enable catalogue &>>$LOGS_FILE
-systemctl start catalogue &>>$LOGS_FILE
+systemctl daemon-reload 
+systemctl enable catalogue 
+systemctl start catalogue 
 
 VALIDATE $? "Starting and enabling catalogue" &>>$LOGS_FILE
 
