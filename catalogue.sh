@@ -59,12 +59,20 @@ VALIDATE $? "Unzip Catalogue code"
 npm install
 VALIDATE $? "installing npm dependencies" 
 
-cp $SCRIPT_DIR/catalogue.service /etc/systemd/catalogue.service
-VALIDATE $? " Created systemctl service" 
+# cp $SCRIPT_DIR/catalogue.service /etc/systemd/catalogue.service
+# VALIDATE $? " Created systemctl service" 
 
-systemctl daemon-reload &>>$LOGS_FILE
-systemctl enable catalogue &>>$LOGS_FILE
-systemctl start catalogue &>>$LOGS_FILE
+cp "$SCRIPT_DIR/catalogue.service" /etc/systemd/system/catalogue.service
+VALIDATE $? "Copying catalogue service file"
 
-VALIDATE $? "Starting and enabling catalogue" &>>$LOGS_FILE
+systemctl daemon-reload &>> "$LOGS_FILE"
+VALIDATE $? "Reloading systemd"
+
+systemctl enable catalogue &>> "$LOGS_FILE"
+VALIDATE $? "Enabling catalogue"
+
+systemctl start catalogue &>> "$LOGS_FILE"
+VALIDATE $? "Starting catalogue"
+
+# VALIDATE $? "Starting and enabling catalogue" &>>$LOGS_FILE
 
