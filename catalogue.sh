@@ -27,11 +27,11 @@ VALIDATE(){
 dnf module disable nodejs -y &>>$LOGS_FILE
 VALIDATE $? "Disabling NodeJs Default version"
 
-# dnf module enable nodejs:20 -y &>>$LOGS_FILE
-# VALIDATE $? "Enabiling nodejs 20"
+dnf module enable nodejs:20 -y &>>$LOGS_FILE
+VALIDATE $? "Enabiling nodejs 20"
 
-# dnf install nodejs -y &>>$LOGS_FILE
-# VALIDATE $? "Install Nodejs"
+dnf install nodejs -y &>>$LOGS_FILE
+VALIDATE $? "Install Nodejs"
 
 # id roboshop &>>$LOGS_FILE
 # if [ $? -ne 0 ]; then
