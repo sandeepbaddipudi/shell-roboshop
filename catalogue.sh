@@ -50,6 +50,8 @@ VALIDATE $? "Downloading catelogue code"
 cd /app
 VALIDATE $? "Moving to app directory" 
 
+rm -rf /app/*
+VALIDATE $? "Removing the exisitng code"
 unzip /tmp/catalogue.zip
 VALIDATE $? "Unzip Catalogue code" 
 
