@@ -48,20 +48,20 @@ curl -o /tmp/catalogue.zip https://roboshop-artifacts.s3.amazonaws.com/catalogue
 VALIDATE $? "Downloading catelogue code"
 
 cd /app
-VALIDATE &? "Moving to app directory"
+VALIDATE &? "Moving to app directory" &>>$LOGS_FILE
 
 unzip /tmp/catalogue.zip
-VALIDATE &? "Unzip Catalogue code"
+VALIDATE &? "Unzip Catalogue code" &>>$LOGS_FILE
 
 npm install
-VALIDATE "installing npm dependencies"
+VALIDATE "installing npm dependencies" &>>$LOGS_FILE
 
-cp catalogue.service /etc/systemd/catalogue.service
-VALIDATE &? " Created systemctl service"
+cp catalogue.service /etc/systemd/catalogue.service &>>$LOGS_FILE
+VALIDATE &? " Created systemctl service" &>>$LOGS_FILE
 
-systemctl daemon-reload
-systemctl enable catalogue 
-systemctl start catalogue
+systemctl daemon-reload &>>$LOGS_FILE
+systemctl enable catalogue &>>$LOGS_FILE
+systemctl start catalogue &>>$LOGS_FILE
 
-VALIDATE $? "Starting and enabling catalogue"
+VALIDATE $? "Starting and enabling catalogue" &>>$LOGS_FILE
 
