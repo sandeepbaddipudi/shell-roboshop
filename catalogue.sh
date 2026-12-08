@@ -47,8 +47,8 @@ VALIDATE $? "Creating Directory"
 curl -o /tmp/catalogue.zip https://roboshop-artifacts.s3.amazonaws.com/catalogue-v3.zip  &>>$LOGS_FILE
 VALIDATE $? "Downloading catelogue code"
 
-cd /app
-VALIDATE &? "Moving to app directory"
+# cd /app
+# VALIDATE &? "Moving to app directory"
 
 # unzip /tmp/catalogue.zip
 # VALIDATE &? "Unzip Catalogue code"
