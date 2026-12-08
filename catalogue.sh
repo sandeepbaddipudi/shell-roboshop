@@ -62,9 +62,9 @@ VALIDATE "installing npm dependencies"
 cp $SCRIPT_DIR/catalogue.service /etc/systemd/catalogue.service
 VALIDATE $? " Created systemctl service" 
 
-systemctl daemon-reload 
-systemctl enable catalogue 
-systemctl start catalogue 
+systemctl daemon-reload &>>$LOGS_FILE
+systemctl enable catalogue &>>$LOGS_FILE
+systemctl start catalogue &>>$LOGS_FILE
 
 VALIDATE $? "Starting and enabling catalogue" &>>$LOGS_FILE
 
