@@ -57,7 +57,7 @@ unzip /tmp/catalogue.zip
 VALIDATE $? "Unzip Catalogue code" 
 
 npm install
-VALIDATE "installing npm dependencies" 
+VALIDATE $? "installing npm dependencies" 
 
 cp $SCRIPT_DIR/catalogue.service /etc/systemd/catalogue.service
 VALIDATE $? " Created systemctl service" 
