@@ -33,13 +33,13 @@ VALIDATE $? "Enabiling nodejs 20"
 dnf install nodejs -y &>>$LOGS_FILE
 VALIDATE $? "Install Nodejs"
 
-# id roboshop &>>$LOGS_FILE
-# if [ $? -ne 0 ]; then
-#     useradd --system --home /app --shell /sbin/nologin --comment "roboshop system user" roboshop  &>>$LOGS_FILE
-#     VALIDATE $? "Creating System User"
-# else
-#     echo -e "Roboshop user already exist .. $Y SKIPPING $N"
-# fi
+id roboshop &>>$LOGS_FILE
+if [ $? -ne 0 ]; then
+    useradd --system --home /app --shell /sbin/nologin --comment "roboshop system user" roboshop  &>>$LOGS_FILE
+    VALIDATE $? "Creating System User"
+else
+    echo -e "Roboshop user already exist .. $Y SKIPPING $N"
+fi
 
 # mkdir -p /app 
 # VALIDATE $? "Creating Directory"
