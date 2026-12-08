@@ -47,21 +47,21 @@ VALIDATE $? "Creating Directory"
 curl -o /tmp/catalogue.zip https://roboshop-artifacts.s3.amazonaws.com/catalogue-v3.zip  &>>$LOGS_FILE
 VALIDATE $? "Downloading catelogue code"
 
-# cd /app
-# VALIDATE &? "Moving to app directory"
+cd /app
+VALIDATE &? "Moving to app directory"
 
-# unzip /tmp/catalogue.zip
-# VALIDATE &? "Unzip Catalogue code"
+unzip /tmp/catalogue.zip
+VALIDATE &? "Unzip Catalogue code"
 
-# npm install
-# VALIDATE "installing npm dependencies"
+npm install
+VALIDATE "installing npm dependencies"
 
-# cp catalogue.service /etc/systemd/catalogue.service
-# VALIDATE &? " Created systemctl service"
+cp catalogue.service /etc/systemd/catalogue.service
+VALIDATE &? " Created systemctl service"
 
-# systemctl daemon-reload
-# systemctl enable catalogue 
-# systemctl start catalogue
+systemctl daemon-reload
+systemctl enable catalogue 
+systemctl start catalogue
 
-# VALIDATE $? "Starting and enabling catalogue"
+VALIDATE $? "Starting and enabling catalogue"
 
