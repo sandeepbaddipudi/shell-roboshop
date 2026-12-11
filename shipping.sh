@@ -101,15 +101,23 @@ fi
 dnf install mysql -y &>> "$LOGS_FILE"
 VALIDATE $? "Installing MySQL"
 
-# Load database
-mysql -h "$MYSQL_HOST" -uroot -p'RoboShop@1' < /app/db/schema.sql &>> "$LOGS_FILE"
-VALIDATE $? "Loading schema"
+mysql -h $MYSQL_HOST -uroot -pRoboShop@1 -e 'use cities'
+if[ $? -ne 0 ]; then
+    # Load database
+    mysql -h "$MYSQL_HOST" -uroot -p'RoboShop@1' < /app/db/schema.sql &>> "$LOGS_FILE"
+    VALIDATE $? "Loading schema"
 
-mysql -h "$MYSQL_HOST" -uroot -p'RoboShop@1' < /app/db/app-user.sql &>> "$LOGS_FILE"
-VALIDATE $? "Loading app user"
+    mysql -h "$MYSQL_HOST" -uroot -p'RoboShop@1' < /app/db/app-user.sql &>> "$LOGS_FILE"
+    VALIDATE $? "Loading app user"
 
-mysql -h "$MYSQL_HOST" -uroot -p'RoboShop@1' < /app/db/master-data.sql &>> "$LOGS_FILE"
-VALIDATE $? "Loading master data"
+    mysql -h "$MYSQL_HOST" -uroot -p'RoboShop@1' < /app/db/master-data.sql &>> "$LOGS_FILE"
+    VALIDATE $? "Loading master data"
+else
+    echo -e "data is already loaded ... $Y SKIPPING $N"
+
+fi
+
+
 
 # Reload systemd
 systemctl daemon-reload &>> "$LOGS_FILE"
