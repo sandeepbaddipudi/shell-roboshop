@@ -62,14 +62,22 @@ VALIDATE $? "Moving and Renaming shipping"
 cp "$SCRIPT_DIR/shipping.service" /etc/systemd/system/shipping.service
 VALIDATE $? "Created systemctl service"
 
-dnf install mysql -y
+dnf install mysql -y &>>$LOGS_FILE
 VALIDATE $? "Installing MySQl"
 
 
-mysql -h $MYSQL_HOST -uroot -pRoboShop@1 < /app/db/schema.sql
-mysql -h $MYSQL_HOST -uroot -pRoboShop@1 < /app/db/app-user.sql 
-mysql -h $MYSQL_HOST -uroot -pRoboShop@1 < /app/db/master-data.sql
+mysql -h $MYSQL_HOST -uroot -pRoboShop@1 < /app/db/schema.sql &>>$LOGS_FILE
+mysql -h $MYSQL_HOST -uroot -pRoboShop@1 < /app/db/app-user.sql &>>$LOGS_FILE
+mysql -h $MYSQL_HOST -uroot -pRoboShop@1 < /app/db/master-data.sql &>>$LOGS_FILE
 
-systemctl enable shipping 
-systemctl start shipping
-VALIDATE $? "Enabled and start shipping"
+systemctl unmask shipping &>>$LOGS_FILE
+VALIDATE $? "Unmasking shipping service"
+
+systemctl daemon-reload &>>$LOGS_FILE
+VALIDATE $? "Reloading systemd"
+
+systemctl enable shipping &>>$LOGS_FILE
+VALIDATE $? "Enabling shipping"
+
+systemctl start shipping &>>$LOGS_FILE
+VALIDATE $? "Starting shipping"
