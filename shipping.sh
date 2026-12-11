@@ -1,83 +1,126 @@
 #!/bin/bash
 
 USERID=$(id -u)
+
 LOGS_FOLDER="/var/log/shell-roboshop"
-LOGS_FILE="$LOGS_FOLDER/$0.log"
+LOGS_FILE="$LOGS_FOLDER/shipping.log"
+
 R="\e[31m"
 G="\e[32m"
 Y="\e[33m"
 N="\e[0m"
-SCRIPT_DIR=$PWD
-MYSQL_HOST=mysql.sandeepbaddipudi.online
 
-if [ $USERID -ne 0 ]; then
-    echo -e "$R Please run this script with root user access $N" | tee -a $LOGS_FILE
+# Get the actual script directory
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+
+MYSQL_HOST="mysql.sandeepbaddipudi.online"
+
+# Root access validation
+if [ "$USERID" -ne 0 ]; then
+    echo -e "$R Please run this script with root user access $N"
     exit 1
 fi
 
-mkdir -p $LOGS_FOLDER
+mkdir -p "$LOGS_FOLDER"
 
-VALIDATE(){
-    if [ $1 -ne 0 ]; then
-        echo -e "$2 ... $R FAILURE $N" | tee -a $LOGS_FILE
+VALIDATE() {
+    if [ "$1" -ne 0 ]; then
+        echo -e "$2 ... $R FAILURE $N" | tee -a "$LOGS_FILE"
         exit 1
     else
-        echo -e "$2 ... $G SUCCESS $N" | tee -a $LOGS_FILE
+        echo -e "$2 ... $G SUCCESS $N" | tee -a "$LOGS_FILE"
     fi
 }
 
-dnf install maven -y &>>$LOGS_FILE
-VALIDATE $? "Installing maven"
+# Install Maven
+dnf install maven -y &>> "$LOGS_FILE"
+VALIDATE $? "Installing Maven"
 
-id roboshop &>>$LOGS_FILE
+# Create system user
+id roboshop &>> "$LOGS_FILE"
+
 if [ $? -ne 0 ]; then
-    useradd --system --home /app --shell /sbin/nologin --comment "roboshop system shipping" roboshop  &>>$LOGS_FILE
-    VALIDATE $? "Creating System shipping"
+    useradd --system --home /app --shell /sbin/nologin \
+    --comment "roboshop system shipping" roboshop &>> "$LOGS_FILE"
+
+    VALIDATE $? "Creating system shipping user"
 else
-    echo -e "Roboshop shipping already exist .. $Y SKIPPING $N"
+    echo -e "Roboshop shipping already exists .. $Y SKIPPING $N"
 fi
 
-mkdir -p /app 
+# Create application directory
+mkdir -p /app
 VALIDATE $? "Creating Directory"
 
-curl -o /tmp/shipping.zip https://roboshop-artifacts.s3.amazonaws.com/shipping-v3.zip 
-VALIDATE $? "Downloading catelogue code"
+# Download application
+curl -f -L -o /tmp/shipping.zip \
+https://roboshop-artifacts.s3.amazonaws.com/shipping-v3.zip &>> "$LOGS_FILE"
 
+VALIDATE $? "Downloading shipping code"
+
+# Extract application
 cd /app
-VALIDATE $? "Moving to app directory" 
+VALIDATE $? "Moving to app directory"
 
 rm -rf /app/*
-VALIDATE $? "Removing the exisitng code"
+VALIDATE $? "Removing existing code"
 
-unzip /tmp/shipping.zip
-VALIDATE $? "Unzip shipping code" 
+unzip -o /tmp/shipping.zip -d /app &>> "$LOGS_FILE"
+VALIDATE $? "Unzipping shipping code"
 
-cd /app 
-mvn clean package 
+# Build application
+cd /app
+mvn clean package &>> "$LOGS_FILE"
 VALIDATE $? "Installing and building shipping"
 
-mv target/shipping-1.0.jar shipping.jar  &>>$LOGS_FILE
-VALIDATE $? "Moving and Renaming shipping" &>>$LOGS_FILE
+# Rename JAR
+mv target/shipping-1.0.jar /app/shipping.jar &>> "$LOGS_FILE"
+VALIDATE $? "Moving and renaming shipping"
 
-cp $SCRIPT_DIR/shipping.service /etc/systemd/system/shipping.service &>>$LOGS_FILE
-VALIDATE $? "Created systemctl service"
+# Verify service file exists
+if [ ! -f "$SCRIPT_DIR/shipping.service" ]; then
+    echo "shipping.service not found in $SCRIPT_DIR" | tee -a "$LOGS_FILE"
+    exit 1
+fi
 
-dnf install mysql -y &>>$LOGS_FILE
-VALIDATE $? "Installing MySQl"
-
-
-mysql -h $MYSQL_HOST -uroot -pRoboShop@1 < /app/db/schema.sql &>>$LOGS_FILE
-mysql -h $MYSQL_HOST -uroot -pRoboShop@1 < /app/db/app-user.sql &>>$LOGS_FILE
-mysql -h $MYSQL_HOST -uroot -pRoboShop@1 < /app/db/master-data.sql &>>$LOGS_FILE
-
-systemctl unmask shipping &>>$LOGS_FILE
+# Remove old mask
+systemctl unmask shipping &>> "$LOGS_FILE"
 VALIDATE $? "Unmasking shipping service"
 
-systemctl daemon-reload &>>$LOGS_FILE
+# Copy service file
+cp "$SCRIPT_DIR/shipping.service" /etc/systemd/system/shipping.service &>> "$LOGS_FILE"
+VALIDATE $? "Copying shipping service"
+
+# Verify copied file
+if [ ! -f /etc/systemd/system/shipping.service ]; then
+    echo "Shipping service file not found in systemd directory"
+    exit 1
+fi
+
+# Install MySQL
+dnf install mysql -y &>> "$LOGS_FILE"
+VALIDATE $? "Installing MySQL"
+
+# Load database
+mysql -h "$MYSQL_HOST" -uroot -p'RoboShop@1' < /app/db/schema.sql &>> "$LOGS_FILE"
+VALIDATE $? "Loading schema"
+
+mysql -h "$MYSQL_HOST" -uroot -p'RoboShop@1' < /app/db/app-user.sql &>> "$LOGS_FILE"
+VALIDATE $? "Loading app user"
+
+mysql -h "$MYSQL_HOST" -uroot -p'RoboShop@1' < /app/db/master-data.sql &>> "$LOGS_FILE"
+VALIDATE $? "Loading master data"
+
+# Reload systemd
+systemctl daemon-reload &>> "$LOGS_FILE"
 VALIDATE $? "Reloading systemd"
 
-systemctl enable shipping &>>$LOGS_FILE
+# Enable service
+systemctl enable shipping &>> "$LOGS_FILE"
 VALIDATE $? "Enabling shipping"
 
-systemctl start shipping &>>$LOGS_FILE
+# Start service
+systemctl start shipping &>> "$LOGS_FILE"
 VALIDATE $? "Starting shipping"
+
+echo -e "$G Shipping setup completed successfully $N"
