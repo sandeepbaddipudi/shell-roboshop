@@ -103,7 +103,7 @@ VALIDATE $? "Installing MySQL"
 
 mysql -h $MYSQL_HOST -uroot -pRoboShop@1 -e 'use cities'
 
-if[ $? -ne 0 ]; then
+if [ $? -ne 0 ]; then
     # Load database
     mysql -h "$MYSQL_HOST" -uroot -p'RoboShop@1' < /app/db/schema.sql &>> "$LOGS_FILE"
     VALIDATE $? "Loading schema"
