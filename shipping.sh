@@ -59,11 +59,12 @@ VALIDATE $? "Installing and building shipping"
 mv target/shipping-1.0.jar shipping.jar 
 VALIDATE $? "Moving and Renaming shipping"
 
-cp $SCRIPT_DIR/shipping.service /etc/systemd/system/shipping.service
+cp "$SCRIPT_DIR/shipping.service" /etc/systemd/system/shipping.service
 VALIDATE $? "Created systemctl service"
 
 dnf install mysql -y
 VALIDATE $? "Installing MySQl"
+
 
 mysql -h $MYSQL_HOST -uroot -pRoboShop@1 < /app/db/schema.sql
 mysql -h $MYSQL_HOST -uroot -pRoboShop@1 < /app/db/app-user.sql 
