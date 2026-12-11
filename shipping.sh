@@ -56,10 +56,10 @@ cd /app
 mvn clean package 
 VALIDATE $? "Installing and building shipping"
 
-mv target/shipping-1.0.jar shipping.jar 
-VALIDATE $? "Moving and Renaming shipping"
+mv target/shipping-1.0.jar shipping.jar  &>>$LOGS_FILE
+VALIDATE $? "Moving and Renaming shipping" &>>$LOGS_FILE
 
-cp "$SCRIPT_DIR/shipping.service" /etc/systemd/system/shipping.service
+cp $SCRIPT_DIR/shipping.service /etc/systemd/system/shipping.service &>>$LOGS_FILE
 VALIDATE $? "Created systemctl service"
 
 dnf install mysql -y &>>$LOGS_FILE
