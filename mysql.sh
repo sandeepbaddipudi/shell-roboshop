@@ -24,7 +24,7 @@ VALIDATE(){
     fi
 }
 
-dnf install mysql-server -y &>>LOGS_FILE
+dnf install mysql-server -y &>>$LOGS_FILE
 VALIDATE $? "Install My Sql server"
 
 systemctl enable mysqld &>>LOGS_FILE
