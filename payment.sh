@@ -3,7 +3,7 @@
 USERID=$(id -u)
 
 LOGS_FOLDER="/var/log/shell-roboshop"
-LOGS_FILE="$LOGS_FOLDER/payment.log"
+LOGS_FILE="$LOGS_FOLDER/$0.log"
 
 R="\e[31m"
 G="\e[32m"
